@@ -9,11 +9,12 @@
 import SwiftUI
 
 struct FontSizeView: View {
-    @ObservedObject var settings = UserSettings()
+    @AppStorage("useSystemFontSize") var useSystemFontSize: Bool = true
+    @AppStorage("fontSize") var fontSize: Double = 17.0
 
     var body: some View {
         List {
-            if $settings.useSystemFontSize.wrappedValue {
+            if useSystemFontSize {
                 Section {
                     HStack {
                         Spacer()
@@ -27,17 +28,17 @@ struct FontSizeView: View {
                     HStack {
                         Spacer()
                         Text("Stay hungry, stay foolish.")
-                            .font(.system(size: CGFloat($settings.fontSize.wrappedValue)))
+                            .font(.system(size: CGFloat(fontSize)))
                             .frame(height:88.0)
                         Spacer()
                     }
                 }
                 Section {
-                    Stepper("\(Int($settings.fontSize.wrappedValue)) pt", value: $settings.fontSize, in: 9...64)
+                    Stepper("\(Int(fontSize)) pt", value: $fontSize, in: 9...64)
                 }
             }
             Section {
-                Toggle(isOn: $settings.useSystemFontSize) {
+                Toggle(isOn: $useSystemFontSize) {
                     Text("Use System Size")
                 }
             }
