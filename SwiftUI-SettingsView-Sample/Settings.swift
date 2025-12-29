@@ -6,38 +6,18 @@
 //  Copyright © 2019 Rakko Inc. All rights reserved.
 //
 
-import Foundation
-import Combine
-import UIKit
+import SwiftUI
 
-final class UserSettings: ObservableObject {
-    let objectWillChange = ObservableObjectPublisher()
-    
-    @UserDefault("switch", defaultValue: false)
-    var switchValue: Bool
-    
-    @UserDefault("useSystemFontSize", defaultValue: true)
-    var useSystemFontSize: Bool
-    
-    @UserDefault("fontSize", defaultValue: 17.0)
-    var fontSize: Double
-    
-    @UserDefault("backgroundColor", defaultValue: 0)
-    var colorId: Int
-    
-    let colors = [ColorSetting(id: 0, name: "System Background", color: UIColor.systemBackground),ColorSetting(id: 1, name: "System Red", color: UIColor.systemRed),ColorSetting(id: 2, name: "System Green", color: UIColor.systemGreen),ColorSetting(id: 3, name: "System Yellow", color: UIColor.systemYellow),ColorSetting(id: 4, name: "System Indigo", color: UIColor.systemIndigo)]
-    
-    private var notificationSubscription: AnyCancellable?
-
-    init() {
-        notificationSubscription = NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).sink { _ in
-            self.objectWillChange.send()
-        }
-    }
-}
-
-struct ColorSetting:Identifiable {
+struct ColorSetting: Identifiable {
     var id: Int
-    var name:String
-    var color:UIColor
+    var name: String
+    var color: Color
+
+    static let all: [ColorSetting] = [
+        ColorSetting(id: 0, name: "System Background", color: Color(.systemBackground)),
+        ColorSetting(id: 1, name: "System Red", color: .red),
+        ColorSetting(id: 2, name: "System Green", color: .green),
+        ColorSetting(id: 3, name: "System Yellow", color: .yellow),
+        ColorSetting(id: 4, name: "System Indigo", color: .indigo)
+    ]
 }

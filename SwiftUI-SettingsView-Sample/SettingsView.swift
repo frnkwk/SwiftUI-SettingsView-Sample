@@ -9,47 +9,53 @@
 import SwiftUI
 
 struct SettingsView: View {
-    var dismiss: (() -> Void)?
+    @Environment(\.dismiss) var dismiss
     
-    @ObservedObject var settings = UserSettings()
+    @AppStorage("switch") var switchValue: Bool = false
+    @AppStorage("backgroundColor") var colorId: Int = 0
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 Section {
-                    Toggle(isOn: $settings.switchValue) {
+                    Toggle(isOn: $switchValue) {
                         Text("Switch")
                     }
-                    NavigationLink(destination: FontSizeView().navigationBarTitle("Font Size")) {
+                    NavigationLink(destination: FontSizeView().navigationTitle("Font Size")) {
                         HStack {
                             Text("Font Size")
                         }
                     }
                 }
                 Section(header: Text("Background Color")) {
-                    ForEach(settings.colors) {color in
-                        ZStack {
+                    ForEach(ColorSetting.all) { color in
+                        Button(action: {
+                            colorId = color.id
+                        }) {
                             HStack {
                                 Text(color.name)
+                                    .foregroundColor(.primary)
                                 Spacer()
-                                if self.$settings.colorId.wrappedValue == color.id {
-                                    SwiftUI.Image(systemName:"checkmark")
+                                if colorId == color.id {
+                                    Image(systemName: "checkmark")
                                         .foregroundColor(.blue)
                                 }
-                            }
-                            Button(action: {self.$settings.colorId.wrappedValue = color.id}) {
-                                EmptyView()
                             }
                         }
                     }
                 }
             }
             .listStyle(GroupedListStyle())
-            .navigationBarTitle("Settings", displayMode: .inline)
-            .navigationBarItems(trailing:Button(action: dismiss!
-            ) {
-                Text("Done").bold()
-            })
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                    .bold()
+                }
+            }
         }
     }
 }
@@ -57,16 +63,5 @@ struct SettingsView: View {
 struct SettingsView_Previews: PreviewProvider {
     static var previews: some View {
         SettingsView()
-    }
-}
-
-final class SettingsViewController: UIHostingController<SettingsView> {
-    required init?(coder: NSCoder) {
-        super.init(coder: coder, rootView: SettingsView())
-        rootView.dismiss = dismiss
-    }
-
-    func dismiss() {
-        dismiss(animated: true, completion: nil)
     }
 }
